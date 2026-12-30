@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 import os
 from pathlib import Path
+import certifi
 import dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -122,7 +123,7 @@ if DATABASE_URL:
     if not DEBUG and DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
         raise RuntimeError("Hosted deployments require PostgreSQL")
     if not DEBUG:
-        DATABASES["default"].setdefault("OPTIONS", {}).update(sslmode="verify-full", sslrootcert="system")
+        DATABASES["default"].setdefault("OPTIONS", {}).update(sslmode="verify-full", sslrootcert=certifi.where())
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
