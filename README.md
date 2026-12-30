@@ -2,6 +2,10 @@
 
 A business management and analytics portfolio application for small retailers.
 
+**[Live portfolio demo](https://bizpulse-demo.onrender.com/)** | [Power BI sales report](reports/BizPulse-Sales.pbix)
+
+The public demo uses fictional records and read-only visitor access. It runs on free hosting and may need a short cold start after inactivity. Run the source locally to try full owner and staff workflows.
+
 ## Phase 1: Project foundation
 
 - React + TypeScript (Vite) frontend
