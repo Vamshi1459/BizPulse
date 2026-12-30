@@ -1,4 +1,8 @@
 import json
+from django.conf import settings
+from django.db.models import Max
+from zoneinfo import ZoneInfo
+from .models import Order
 
 from django.contrib.auth import authenticate, login, logout
 from django.http import JsonResponse
@@ -11,6 +15,10 @@ from .permissions import role_for
 
 def user_data(user):
     role = role_for(user)
+    if role == "demo":
+        latest = Order.objects.aggregate(latest=Max("created_at"))["latest"]
+        return {"id": 0, "username": "Demo visitor", "role": "demo",
+                "demo_end": latest.astimezone(ZoneInfo("Asia/Kolkata")).date().isoformat() if latest else None}
     if role is None:
         return None
     return {"id": user.pk, "username": user.get_username(), "role": role}
@@ -27,6 +35,8 @@ def session_view(request):
 @csrf_protect
 @require_POST
 def login_view(request):
+    if settings.PUBLIC_DEMO:
+        return JsonResponse({"detail": "This public demo is read-only and needs no account."}, status=403)
     try:
         payload = json.loads(request.body)
     except (ValueError, UnicodeDecodeError):

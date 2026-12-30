@@ -9,7 +9,7 @@ type Line = { key: number; product: string; quantity: string }
 const currency = (value: string | number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Number(value))
 const initialLine: Line = { key: 1, product: '', quantity: '1' }
 
-export default function Orders({ canCancel }: { canCancel: boolean }) {
+export default function Orders({ canCancel, canRecord = true }: { canCancel: boolean; canRecord?: boolean }) {
   const [orders, setOrders] = useState<Order[]>([])
   const [customers, setCustomers] = useState<Customer[]>([])
   const [products, setProducts] = useState<Product[]>([])
@@ -71,11 +71,11 @@ export default function Orders({ canCancel }: { canCancel: boolean }) {
   }
 
   return <section className="inventory-page">
-    <div className="inventory-heading"><div><p className="eyebrow">PHASE 03 · SALES</p><h1>Orders</h1><p className="inventory-subtitle">Record completed sales, deduct stock, and keep an order history.</p></div><button className="button" disabled={!canCreate} onClick={openNew}>+ New order</button></div>
-    {!loading && !canCreate && <div className="card order-help"><strong>Ready to record a sale?</strong><p>Add at least one <a className="text-button" href="#customers">customer</a> and one <a className="text-button" href="#inventory">product in stock</a> to create an order.</p></div>}
+    <div className="inventory-heading"><div><p className="eyebrow">PHASE 03 · SALES</p><h1>Orders</h1><p className="inventory-subtitle">Record completed sales, deduct stock, and keep an order history.</p></div>{canRecord && <button className="button" disabled={!canCreate} onClick={openNew}>+ New order</button>}</div>
+    {canRecord && !loading && !canCreate && <div className="card order-help"><strong>Ready to record a sale?</strong><p>Add at least one <a className="text-button" href="#customers">customer</a> and one <a className="text-button" href="#inventory">product in stock</a> to create an order.</p></div>}
     {message && <div className="feedback success" role="status">{message}</div>}
     {error && <div className="feedback error" role="alert">{error} <button className="text-button" onClick={() => {setError(''); setLoading(true); setReload((value) => value + 1)}}>Refresh data</button></div>}
-    {showForm && <form className="card order-form" onSubmit={submit}>
+    {canRecord && showForm && <form className="card order-form" onSubmit={submit}>
       <div className="form-heading"><h2>Record a new order</h2><button className="text-button" type="button" disabled={busy} onClick={() => setShowForm(false)}>Close</button></div>
       <label className="order-label">Customer<select required value={customer} onChange={(e) => setCustomer(e.target.value)}><option value="">Select customer</option>{customers.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
       <h3>Order items</h3>

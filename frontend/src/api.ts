@@ -99,7 +99,7 @@ export function cancelOrder(id: number) {
 
 
 
-export interface SessionUser { id: number; username: string; role: 'owner' | 'staff' }
+export interface SessionUser { id: number; username: string; role: 'owner' | 'staff' | 'demo'; demo_end?: string | null }
 interface SessionResponse { user: SessionUser | null }
 export interface StaffMember { id: number; username: string; is_active: boolean; date_joined: string }
 

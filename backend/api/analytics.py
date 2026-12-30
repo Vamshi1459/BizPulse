@@ -3,7 +3,8 @@ from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
-from django.db.models import Count, DecimalField, ExpressionWrapper, F, Sum
+from django.db.models import Count, DecimalField, ExpressionWrapper, F, Max, Sum
+from django.conf import settings
 from django.db.models.functions import TruncDate
 from django.http import HttpResponse
 from django.utils import timezone
@@ -12,7 +13,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from .models import Order, OrderItem, Product
-from .permissions import OwnerOnly
+from .permissions import AnalyticsPermission
 
 REPORT_TZ = ZoneInfo("Asia/Kolkata")
 ZERO = Decimal("0.00")
@@ -31,6 +32,10 @@ def amount(price_field, quantity_field):
 
 def date_range(request):
     today = timezone.now().astimezone(REPORT_TZ).date()
+    if settings.PUBLIC_DEMO:
+        latest = Order.objects.aggregate(latest=Max("created_at"))["latest"]
+        if latest:
+            today = latest.astimezone(REPORT_TZ).date()
     try:
         start = date.fromisoformat(request.query_params.get("start", (today - timedelta(days=29)).isoformat()))
         end = date.fromisoformat(request.query_params.get("end", today.isoformat()))
@@ -48,7 +53,7 @@ def completed_orders(lower, upper):
 
 
 @api_view(["GET"])
-@permission_classes([OwnerOnly])
+@permission_classes([AnalyticsPermission])
 def analytics_summary(request):
     start, end, lower, upper = date_range(request)
     completed = completed_orders(lower, upper)
@@ -113,7 +118,7 @@ def safe_cell(value):
 
 
 @api_view(["GET"])
-@permission_classes([OwnerOnly])
+@permission_classes([AnalyticsPermission])
 def sales_csv(request):
     start, end, lower, upper = date_range(request)
     entries = OrderItem.objects.select_related("order").filter(order__in=completed_orders(lower, upper)).order_by("order__created_at", "order_id", "id")
@@ -136,7 +141,7 @@ def sales_csv(request):
 
 
 @api_view(["GET"])
-@permission_classes([OwnerOnly])
+@permission_classes([AnalyticsPermission])
 def orders_audit_csv(request):
     start, end, lower, upper = date_range(request)
     entries = Order.objects.filter(created_at__gte=lower, created_at__lt=upper).order_by("created_at", "id")

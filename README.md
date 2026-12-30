@@ -164,3 +164,7 @@ uv run python scripts/run_postgres.py
 
 Enter the password for your local PostgreSQL application role when prompted. This launcher always selects PostgreSQL and does not store credentials or change Windows settings. Run Django management commands through it too, for example `uv run python scripts/run_postgres.py check`. Do not start the old SQLite backend by mistake. The frontend startup command remains unchanged.
 The completed synthetic Power BI report is [BizPulse-Sales.pbix](reports/BizPulse-Sales.pbix). Open it in Power BI Desktop to explore seven KPI measures, daily revenue, product revenue ranking and interactive date/product filters. To refresh on a different computer, point the Sales query at reports/output/powerbi_sales.csv. The report deliberately uses fictional data rather than live customer records.
+
+## Phase 7: Production demo deployment
+
+See [deployment instructions](DEPLOYMENT.md). The Docker build serves the React app and Django API from one HTTPS origin. The public demo uses an isolated fictional database, read-only visitor access, and no local credentials. Local owner/staff functionality is preserved.

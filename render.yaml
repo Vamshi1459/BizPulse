@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: bizpulse-demo
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health/
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: BIZPULSE_PUBLIC_DEMO
+        value: "1"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+

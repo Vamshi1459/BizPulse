@@ -50,7 +50,9 @@ function App() {
   const [summary, setSummary] = useState<{ inStock: number; alerts: number; revenue: number; orders: number } | null>(null)
 
   const isOwner = user?.role === 'owner'
-  const activePage = (page === 'team' || page === 'analytics') && !isOwner ? 'overview' : page
+  const isDemo = user?.role === 'demo'
+  const canSeeAnalytics = isOwner || isDemo
+  const activePage = ((page === 'team' && !isOwner) || (page === 'analytics' && !canSeeAnalytics)) ? 'overview' : page
 
   useEffect(() => {
     const controller = new AbortController()
@@ -110,7 +112,7 @@ function App() {
   }
 
   if (!sessionReady) return <main className="login-form-panel"><p role="status">Checking your session…</p></main>
-  if (!user && sessionError) return <main className="login-form-panel"><div className="card"><h2>Cannot connect to BizPulse</h2><p>{sessionError}</p><p>Start both development servers and refresh the page.</p><button className="button" onClick={() => window.location.reload()}>Retry</button></div></main>
+  if (!user && sessionError) return <main className="login-form-panel"><div className="card"><h2>Cannot connect to BizPulse</h2><p>{sessionError}</p><p>Retry in a moment. A hosted demo may take a short time to wake up.</p><button className="button" onClick={() => window.location.reload()}>Retry</button></div></main>
   if (!user) return <Login onLogin={onLogin} />
 
   const live = connection === 'online' ? summary : null
@@ -120,22 +122,23 @@ function App() {
       <aside className="sidebar">
         <div className="brand"><span className="brand-icon">B</span><span>BizPulse<small>Business workspace</small></span></div>
         <p className="nav-heading">WORKSPACE</p>
-        {navigation.filter((item) => (item.page !== 'team' && item.page !== 'analytics') || isOwner).map((item) => <a key={item.page} className={activePage === item.page ? 'nav-active' : 'nav-link'} href={'#' + item.page} aria-current={activePage === item.page ? 'page' : undefined}>{item.title}</a>)}
+        {navigation.filter((item) => (item.page !== 'team' || isOwner) && (item.page !== 'analytics' || canSeeAnalytics)).map((item) => <a key={item.page} className={activePage === item.page ? 'nav-active' : 'nav-link'} href={'#' + item.page} aria-current={activePage === item.page ? 'page' : undefined}>{item.title}</a>)}
         <a className="nav-link" href="#roadmap">Development roadmap</a>
-        <div className="sidebar-footer">LOCAL DEVELOPMENT<br /><span>Portfolio project · Phase 5</span></div>
+        <div className="sidebar-footer">{isDemo ? "PUBLIC DEMO" : "BUSINESS WORKSPACE"}<br /><span>Portfolio project · Phase 7</span></div>
       </aside>
       <main id="overview" className="main">
         <header className="header">
           <span className="eyebrow">WORKSPACE / {activePage.toUpperCase()}</span>
-          <div className="account-bar"><div className={'status ' + connection} role="status"><span className="status-dot" />{connection === 'online' ? 'Backend connected' : connection === 'checking' ? 'Connecting...' : 'Backend offline'}</div><span className="account-label">{user.username} · {user.role}</span><button className="secondary-button" onClick={signOut}>Sign out</button></div>
+          <div className="account-bar"><div className={'status ' + connection} role="status"><span className="status-dot" />{connection === 'online' ? 'Backend connected' : connection === 'checking' ? 'Connecting...' : 'Backend offline'}</div><span className="account-label">{user.username} · {user.role}</span>{!isDemo && <button className="secondary-button" onClick={signOut}>Sign out</button>}</div>
         </header>
         {sessionError && <div className="feedback error" role="alert">{sessionError}</div>}
-        {activePage === 'inventory' ? <Products canEdit={isOwner} /> : activePage === 'customers' ? <Customers canDelete={isOwner} /> : activePage === 'orders' ? <Orders canCancel={isOwner} /> : activePage === 'team' ? <Team /> : activePage === 'analytics' ? <Analytics /> : <>
+        {isDemo && <div className="feedback success" role="status">Public read-only demo · All business records are fictional. Owner and staff actions are available when running the source project locally.</div>}
+        {activePage === 'inventory' ? <Products canEdit={isOwner} /> : activePage === 'customers' ? <Customers canDelete={isOwner} canEdit={!isDemo} /> : activePage === 'orders' ? <Orders canCancel={isOwner} canRecord={!isDemo} /> : activePage === 'team' ? <Team /> : activePage === 'analytics' ? <Analytics demoEnd={user.demo_end} /> : <>
           <section className="hero">
-            <div className="hero-text"><p className="eyebrow">PHASE 05 · ANALYTICS WORKSPACE</p>
+            <div className="hero-text"><p className="eyebrow">ANALYTICS WORKSPACE</p>
               <h1>Welcome, {user.username}.</h1>
               <p>Manage products, customers and sales in your secure workspace. Owner and staff have different permissions.</p>
-            </div><a className="button" href="#orders">Record a sale</a>
+            </div><a className="button" href={isDemo ? "#analytics" : "#orders"}>{isDemo ? "Explore analytics" : "Record a sale"}</a>
           </section>
           <section aria-labelledby="metrics-title">
             <h2 id="metrics-title">Business overview</h2>
@@ -153,7 +156,7 @@ function App() {
             </div>
           </section>
         </>}
-        <footer>BizPulse · Local development · <button className="text-button" onClick={refresh}>Check backend connection</button></footer>
+        <footer>BizPulse · {isDemo ? "Public portfolio demo" : "Business workspace"} · <button className="text-button" onClick={refresh}>Check backend connection</button></footer>
       </main>
     </div>
   )

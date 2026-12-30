@@ -38,8 +38,8 @@ function RevenueChart({ daily }: { daily: AnalyticsReport['daily'] }) {
   </article>
 }
 
-export default function Analytics() {
-  const today = isoToday()
+export default function Analytics({ demoEnd }: { demoEnd?: string | null }) {
+  const today = demoEnd || isoToday()
   const [start, setStart] = useState(() => daysBefore(today, 29))
   const [end, setEnd] = useState(today)
   const [applied, setApplied] = useState(() => ({ start: daysBefore(today, 29), end: today }))
@@ -60,7 +60,7 @@ export default function Analytics() {
     setError(''); setLoading(true); setReport(null); setApplied({ start: from, end: to })
   }
   function preset(days: number) {
-    const to = isoToday(); const from = daysBefore(to, days - 1)
+    const to = demoEnd || isoToday(); const from = daysBefore(to, days - 1)
     setStart(from); setEnd(to); loadRange(from, to)
   }
   function apply(event: FormEvent<HTMLFormElement>) {

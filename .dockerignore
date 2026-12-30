@@ -1,0 +1,17 @@
+.git
+.gitignore
+**/.venv
+**/node_modules
+**/dist
+**/__pycache__
+**/*.pyc
+**/.dev-secret-key
+**/.env
+**/.env.*
+**/*.sqlite3
+backend/backups
+backend/staticfiles
+reports
+.vscode
+.idea
+
