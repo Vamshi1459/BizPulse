@@ -1,0 +1,13 @@
+.order-help {margin-bottom:20px}.order-help p {color:#647985;margin-bottom:0}
+.order-form {margin-bottom:24px}.order-form h3 {font-size:15px;margin:26px 0 12px}
+.order-label {display:block;font-size:13px;font-weight:650;color:#435761}
+.order-label select,.order-label input {display:block;width:100%;font:inherit;color:#162a35;background:white;border:1px solid #c8d7db;border-radius:8px;padding:11px 12px;margin-top:6px}
+.order-form>.order-label {max-width:440px}
+.order-line {display:grid;grid-template-columns:minmax(160px,2fr) minmax(90px,1fr) minmax(110px,1fr) auto;gap:16px;align-items:end;margin-bottom:16px}
+.line-price {min-height:58px;display:flex;flex-direction:column;justify-content:center;gap:7px}
+.line-price span,.order-total span {font-size:12px;color:#647985}
+.order-total {border-top:1px solid #e5ebed;margin-top:20px;padding-top:20px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.order-total strong,.order-total small {display:block;margin-top:5px}.order-total strong {font-size:25px}.order-total small {font-size:11px;color:#647985}
+.order-item-list {padding-left:17px;color:#435761;font-size:12px;line-height:1.65}.inventory-table summary {cursor:pointer;color:#156861;font-weight:650}
+@media(max-width:660px){.order-line{grid-template-columns:1fr 1fr;gap:10px}.order-line label:first-child{grid-column:1/-1}.order-total{flex-direction:column;align-items:stretch}}
+

@@ -1,0 +1,9 @@
+product_id,sku,product_name,units,revenue_inr,gross_profit_inr
+3,BAG-003,Laptop Bag,232,231768.0,80968.0
+7,MOU-007,Wireless Mouse,261,169389.0,67599.0
+6,MAT-006,Desk Mat,285,113715.0,45315.0
+8,ORG-008,Desk Organizer,238,83062.0,30702.0
+4,BOT-004,Water Bottle,256,76544.0,30464.0
+5,USB-005,USB Cable,227,45173.0,24743.0
+1,NB-001,Notebook,276,13800.0,4140.0
+2,PEN-002,Gel Pen,215,5375.0,2795.0

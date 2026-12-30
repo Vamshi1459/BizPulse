@@ -1,0 +1,23 @@
+# Local dependencies and build artifacts
+.venv/
+node_modules/
+dist/
+__pycache__/
+*.py[cod]
+*.sqlite3
+.env
+.env.*
+!.env.example
+*.log
+
+.bizpulse-test-browser/
+.dev-secret-key
+backend/backups/
+reports/private-output/
+
+# Local tools and generated deployment assets
+.vscode/
+.idea/
+*.tsbuildinfo
+staticfiles/
+
